@@ -20,6 +20,24 @@ export const NAVIGATION: NavSection[] = [
     items: [{ label: 'Inicio', icon: 'bi-grid', to: { name: 'dashboard' } }],
   },
   {
+    title: 'Fútbol',
+    items: [
+      {
+        label: 'Competiciones',
+        icon: 'bi-trophy',
+        to: { name: 'competitions' },
+        can: ['view', 'competitions'],
+      },
+      { label: 'Equipos', icon: 'bi-shield', to: { name: 'teams' }, can: ['view', 'teams'] },
+      {
+        label: 'Jugadores',
+        icon: 'bi-person-badge',
+        to: { name: 'players' },
+        can: ['view', 'players'],
+      },
+    ],
+  },
+  {
     title: 'Administración',
     items: [
       { label: 'Usuarios', icon: 'bi-people', to: { name: 'users' }, can: ['view', 'users'] },

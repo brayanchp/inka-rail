@@ -2,6 +2,7 @@ import { createRouter, createWebHistory } from 'vue-router'
 import { accessRoutes } from '@/modules/access/routes'
 import { authRoutes } from '@/modules/auth/routes'
 import { dashboardRoutes } from '@/modules/dashboard/routes'
+import { footballRoutes } from '@/modules/football/routes'
 import { registerGuards } from './guards'
 
 const router = createRouter({
@@ -15,6 +16,7 @@ const router = createRouter({
       meta: { requiresAuth: true },
       children: [
         ...dashboardRoutes,
+        ...footballRoutes,
         ...accessRoutes,
         {
           path: 'forbidden',
