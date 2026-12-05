@@ -394,6 +394,23 @@ Son **77 pruebas y 367 aserciones**, y corren sobre SQLite en memoria. Hay una p
 
 football-data se simula con `Http::fake`, así que las pruebas no gastan cuota real.
 
+### Integración continua (GitHub Actions)
+
+El archivo es `.github/workflows/ci.yml`. Corre en cada push a `main` y en cada pull request, y si llega un push nuevo cancela la ejecución anterior.
+
+| Job | Qué valida |
+|---|---|
+| **Backend** | PHP 8.5: `composer install`, estilo con **Pint** (`pint --test`) y las **77 pruebas** sobre SQLite en memoria. |
+| **Frontend** | Node 22: `npm ci`, **oxlint + ESLint + Prettier** en modo solo lectura (`npm run check`), **type-check** con `vue-tsc` y **build** de producción. |
+| **Docker** | Que `compose.yml` sea válido y que las imágenes de `app` y `frontend` se construyan. |
+
+Para correr lo mismo en local:
+
+```bash
+docker compose exec app vendor/bin/pint --test && docker compose exec app php artisan test
+docker compose exec frontend npm run check && docker compose exec frontend npm run build
+```
+
 ---
 
 ## 9. Decisiones de arquitectura
@@ -437,8 +454,8 @@ Un **monolito modular** con las capas de Clean Architecture y **puertos y adapta
 
 ## 11. Pendientes y mejoras
 
-- **Integración continua:** no hay pipeline de CI (opcional O11). Con más tiempo agregaría GitHub Actions con Pint, las pruebas del backend, type-check, lint y build del frontend.
-- **Pruebas del frontend:** no hay pruebas unitarias con Vitest ni de aceptación con Playwright para los flujos de login, importar y gestionar usuarios (opcionales O9 y O10).
+- **Más análisis en CI:** agregaría análisis estático con Larastan y un reporte de cobertura al pipeline.
+- **Pruebas del frontend:** no hay pruebas unitarias con Vitest ni de aceptación con Playwright para los flujos de login, importar y gestionar usuarios (opcional O9).
 - **Actualización programada:** podría haber un cron (`schedule:run`) que refresque las ligas importadas en horas de poco uso, aprovechando el cupo libre.
 - **Rendimiento en Windows:** con Docker Desktop, el bind mount del código hace que cada petición tarde entre 0,7 y 1,5 s. En Linux, o con el código dentro del contenedor, baja a milisegundos. Para producción se construiría una imagen con el código copiado y la caché de configuración y rutas.
 - **Producción:**
@@ -458,6 +475,7 @@ Un **monolito modular** con las capas de Clean Architecture y **puertos y adapta
 | O5 | Decisión de arquitectura argumentada | [sección 9](#9-decisiones-de-arquitectura) |
 | O6 | SOLID y Clean Code: clases pequeñas, inyección por interfaces, sin lógica en los controllers | Todo el backend |
 | O7, O8 | Pruebas unitarias y de integración (77) | `backend/tests` |
+| O11 | CI con GitHub Actions: estilo, pruebas, lint, tipos, build y Docker | `.github/workflows/ci.yml` |
 | O13 | Pinia | `frontend/src/modules/auth/stores`, `shared/stores` |
 | O14 | Composition API + TypeScript | Todo el frontend |
 | O15 | Componentes reutilizables | `frontend/src/shared/components`, `modules/*/components` |
