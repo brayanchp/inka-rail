@@ -119,4 +119,18 @@ return [
 
     'password_timeout' => env('AUTH_PASSWORD_TIMEOUT', 10800),
 
+    /*
+    |--------------------------------------------------------------------------
+    | API Tokens (Passport)
+    |--------------------------------------------------------------------------
+    |
+    | Lifetime of the access token issued on login and the maximum number of
+    | login attempts allowed per minute for the same email and IP.
+    |
+    */
+
+    'token_ttl_minutes' => (int) env('AUTH_TOKEN_TTL_MINUTES', 480),
+
+    'login_attempts_per_minute' => (int) env('AUTH_LOGIN_ATTEMPTS_PER_MINUTE', 5),
+
 ];

@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Modules\Access\Infrastructure\Database\Seeders\UserSeeder;
 use Illuminate\Database\Seeder;
 
 /**
@@ -13,7 +14,7 @@ class DatabaseSeeder extends Seeder
     public function run(): void
     {
         $this->call([
-            // Module seeders are added here as modules are implemented.
+            UserSeeder::class,
         ]);
     }
 }

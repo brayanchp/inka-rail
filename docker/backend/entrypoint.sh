@@ -27,6 +27,9 @@ fi
 echo "[entrypoint] Running migrations"
 php artisan migrate --force
 
+echo "[entrypoint] Seeding demo data (idempotent)"
+php artisan db:seed --force
+
 chown -R www-data:www-data storage bootstrap/cache
 chmod 600 storage/oauth-private.key storage/oauth-public.key
 chown www-data:www-data storage/oauth-private.key storage/oauth-public.key

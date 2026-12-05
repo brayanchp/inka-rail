@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Shared\Presentation\Http;
 
+use App\Shared\Domain\Exceptions\AccessDeniedException;
+use App\Shared\Domain\Exceptions\AuthenticationFailedException;
 use App\Shared\Domain\Exceptions\DomainException;
 use App\Shared\Domain\Exceptions\ExternalRateLimitExceededException;
 use App\Shared\Domain\Exceptions\ExternalServiceUnavailableException;
@@ -22,11 +24,14 @@ use Throwable;
 final class ApiExceptionRenderer
 {
     /**
-     * HTTP status for each domain exception. Anything not listed is a business rule violation.
+     * HTTP status for each domain exception family (matched with instanceof, first match wins).
+     * Anything not listed is a business rule violation.
      *
      * @var array<class-string<DomainException>, int>
      */
     private const array DOMAIN_STATUS = [
+        AuthenticationFailedException::class => 401,
+        AccessDeniedException::class => 403,
         ResourceNotFoundException::class => 404,
         ExternalRateLimitExceededException::class => 429,
         ExternalServiceUnavailableException::class => 503,
@@ -71,12 +76,23 @@ final class ApiExceptionRenderer
 
     private function fromDomain(DomainException $e): JsonResponse
     {
-        $status = self::DOMAIN_STATUS[$e::class] ?? self::DEFAULT_DOMAIN_STATUS;
+        $status = $this->domainStatus($e);
         $headers = $e instanceof ExternalRateLimitExceededException
             ? ['Retry-After' => (string) $e->retryAfterSeconds()]
             : [];
 
         return $this->respond($status, $e->errorCode(), $e->getMessage(), $e->details(), $headers);
+    }
+
+    private function domainStatus(DomainException $e): int
+    {
+        foreach (self::DOMAIN_STATUS as $family => $status) {
+            if ($e instanceof $family) {
+                return $status;
+            }
+        }
+
+        return self::DEFAULT_DOMAIN_STATUS;
     }
 
     /**
