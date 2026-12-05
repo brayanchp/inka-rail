@@ -6,6 +6,7 @@ namespace App\Modules\Football\Domain\Contracts;
 
 use App\Modules\Football\Domain\DTOs\CompetitionData;
 use App\Modules\Football\Domain\DTOs\CompetitionImport;
+use App\Modules\Football\Domain\DTOs\PlayerData;
 use App\Modules\Football\Domain\Exceptions\CompetitionNotAvailableException;
 use App\Shared\Domain\Exceptions\ExternalRateLimitExceededException;
 use App\Shared\Domain\Exceptions\ExternalServiceUnavailableException;
@@ -33,4 +34,12 @@ interface FootballDataProviderInterface
      * @throws CompetitionNotAvailableException
      */
     public function fetchCompetitionTeams(string $competition): CompetitionImport;
+
+    /**
+     * Full details of one player (the only source of the shirt number on the free plan).
+     * Meant for background work: it never uses the quota reserved for users.
+     *
+     * @throws ResourceNotFoundException
+     */
+    public function fetchPlayer(int $playerId): PlayerData;
 }

@@ -38,6 +38,8 @@ return [
         'url' => env('FOOTBALL_DATA_URL', 'https://api.football-data.org/v4'),
         'timeout' => (int) env('FOOTBALL_DATA_TIMEOUT', 10),
         'requests_per_minute' => (int) env('FOOTBALL_DATA_REQUESTS_PER_MINUTE', 9),
+        // Background jobs (shirt numbers) never use these, so users always have quota left.
+        'reserved_for_users_per_minute' => (int) env('FOOTBALL_DATA_RESERVED_FOR_USERS', 3),
         'sync_ttl_minutes' => (int) env('FOOTBALL_DATA_SYNC_TTL_MINUTES', 1440),
     ],
 

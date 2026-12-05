@@ -25,18 +25,25 @@ final class FootballDataRateLimiter
 
     private const int WINDOW_SECONDS = 60;
 
+    /**
+     * @param  int  $reservedForUsers  requests per minute that background work can never take,
+     *                                 so people browsing the SPA always have quota left
+     */
     public function __construct(
         private readonly RateLimiter $limiter,
         private readonly Cache $cache,
         private readonly int $maxRequestsPerMinute,
+        private readonly int $reservedForUsers = 0,
     ) {}
 
     /**
      * Reserves one request or throws if the quota is used up.
      *
+     * @param  bool  $background  background jobs stop earlier, leaving the reserved quota to users
+     *
      * @throws ExternalRateLimitExceededException
      */
-    public function acquire(): void
+    public function acquire(bool $background = false): void
     {
         $blockedFor = $this->secondsBlocked();
 
@@ -44,7 +51,11 @@ final class FootballDataRateLimiter
             throw new ExternalRateLimitExceededException(FootballDataClient::SERVICE, $blockedFor);
         }
 
-        if ($this->limiter->tooManyAttempts(self::COUNTER_KEY, $this->maxRequestsPerMinute)) {
+        $limit = $background
+            ? max(1, $this->maxRequestsPerMinute - $this->reservedForUsers)
+            : $this->maxRequestsPerMinute;
+
+        if ($this->limiter->tooManyAttempts(self::COUNTER_KEY, $limit)) {
             throw new ExternalRateLimitExceededException(
                 FootballDataClient::SERVICE,
                 max(1, $this->limiter->availableIn(self::COUNTER_KEY)),

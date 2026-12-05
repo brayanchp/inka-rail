@@ -24,9 +24,7 @@ final class EloquentCompetitionRepository implements CompetitionRepositoryInterf
         'name', 'short_name', 'tla', 'crest', 'address', 'website', 'founded', 'club_colors', 'venue', 'area_name',
     ];
 
-    private const array PLAYER_COLUMNS = [
-        'team_id', 'name', 'position', 'shirt_number', 'date_of_birth', 'nationality',
-    ];
+    private const array PLAYER_COLUMNS = ['team_id', 'name', 'date_of_birth', 'nationality'];
 
     public function listed(): Collection
     {
@@ -84,7 +82,7 @@ final class EloquentCompetitionRepository implements CompetitionRepositoryInterf
             }
 
             foreach (array_chunk($players, 500) as $chunk) {
-                Player::query()->upsert($chunk, ['id'], self::PLAYER_COLUMNS);
+                Player::query()->upsert($chunk, ['id'], $this->playerUpdateColumns());
             }
 
             // Players no longer in these squads left the club: keep them, without a team.
@@ -102,6 +100,21 @@ final class EloquentCompetitionRepository implements CompetitionRepositoryInterf
         return $competition->load([
             'teams' => fn (BelongsToMany $query) => $query->withCount('players')->orderBy('name'),
         ]);
+    }
+
+    /**
+     * Columns refreshed when a player already exists. The squad endpoint has no shirt number
+     * and only a coarse position, so a re-import must not erase the details synced later.
+     *
+     * @return array<int|string, mixed>
+     */
+    private function playerUpdateColumns(): array
+    {
+        return [
+            ...self::PLAYER_COLUMNS,
+            'shirt_number' => DB::raw('COALESCE(excluded.shirt_number, players.shirt_number)'),
+            'position' => DB::raw('COALESCE(players.position, excluded.position)'),
+        ];
     }
 
     /**

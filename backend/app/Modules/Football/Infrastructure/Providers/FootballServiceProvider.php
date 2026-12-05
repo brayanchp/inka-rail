@@ -9,9 +9,12 @@ use App\Modules\Football\Domain\Contracts\CompetitionRepositoryInterface;
 use App\Modules\Football\Domain\Contracts\FootballDataProviderInterface;
 use App\Modules\Football\Domain\Contracts\PlayerRepositoryInterface;
 use App\Modules\Football\Domain\Contracts\TeamRepositoryInterface;
+use App\Modules\Football\Domain\Events\CompetitionImported;
+use App\Modules\Football\Infrastructure\Console\SyncPlayerDetailsCommand;
 use App\Modules\Football\Infrastructure\ExternalApi\FootballDataClient;
 use App\Modules\Football\Infrastructure\ExternalApi\FootballDataMapper;
 use App\Modules\Football\Infrastructure\ExternalApi\FootballDataRateLimiter;
+use App\Modules\Football\Infrastructure\Listeners\QueuePlayerDetailsSync;
 use App\Modules\Football\Infrastructure\Repositories\EloquentCompetitionRepository;
 use App\Modules\Football\Infrastructure\Repositories\EloquentPlayerRepository;
 use App\Modules\Football\Infrastructure\Repositories\EloquentTeamRepository;
@@ -19,6 +22,7 @@ use App\Shared\Infrastructure\Providers\ModuleServiceProvider;
 use Illuminate\Cache\RateLimiter;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Http\Client\Factory as Http;
+use Illuminate\Support\Facades\Event;
 
 /**
  * Football module: competitions, teams and players synced from football-data.org.
@@ -44,6 +48,7 @@ final class FootballServiceProvider extends ModuleServiceProvider
             $app->make(RateLimiter::class),
             $app->make('cache.store'),
             (int) config('services.football_data.requests_per_minute'),
+            (int) config('services.football_data.reserved_for_users_per_minute'),
         ));
 
         $this->app->bind(FootballDataProviderInterface::class, fn (Application $app) => new FootballDataClient(
@@ -55,5 +60,17 @@ final class FootballServiceProvider extends ModuleServiceProvider
             token: config('services.football_data.token'),
             timeoutSeconds: (int) config('services.football_data.timeout'),
         ));
+    }
+
+    public function boot(): void
+    {
+        parent::boot();
+
+        // Event driven: importing a competition schedules the background sync of its players.
+        Event::listen(CompetitionImported::class, QueuePlayerDetailsSync::class);
+
+        if ($this->app->runningInConsole()) {
+            $this->commands([SyncPlayerDetailsCommand::class]);
+        }
     }
 }

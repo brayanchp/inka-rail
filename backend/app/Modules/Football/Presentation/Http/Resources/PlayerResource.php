@@ -23,6 +23,8 @@ final class PlayerResource extends JsonResource
             'name' => $this->name,
             'position' => $this->position,
             'shirt_number' => $this->shirt_number,
+            // True while the background job has not fetched this player's details (shirt number) yet.
+            'details_pending' => $this->details_synced_at === null,
             'date_of_birth' => $this->date_of_birth?->toDateString(),
             'nationality' => $this->nationality,
             'team' => $this->whenLoaded('team', fn () => $this->team === null ? null : [

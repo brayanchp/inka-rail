@@ -6,6 +6,7 @@ namespace App\Modules\Football\Infrastructure\ExternalApi;
 
 use App\Modules\Football\Domain\Contracts\FootballDataProviderInterface;
 use App\Modules\Football\Domain\DTOs\CompetitionImport;
+use App\Modules\Football\Domain\DTOs\PlayerData;
 use App\Modules\Football\Domain\Exceptions\CompetitionNotAvailableException;
 use App\Shared\Domain\Exceptions\ExternalRateLimitExceededException;
 use App\Shared\Domain\Exceptions\ExternalServiceUnavailableException;
@@ -60,17 +61,33 @@ final readonly class FootballDataClient implements FootballDataProviderInterface
     }
 
     /**
+     * Only used by background jobs, so it runs with background priority in the rate limiter.
+     */
+    public function fetchPlayer(int $playerId): PlayerData
+    {
+        $response = $this->send('/persons/'.$playerId, background: true);
+
+        if ($response->notFound()) {
+            throw new ResourceNotFoundException('player', $playerId);
+        }
+
+        $this->failOnUnexpectedStatus($response);
+
+        return $this->mapper->player($response->json());
+    }
+
+    /**
      * @throws ExternalRateLimitExceededException
      * @throws ExternalServiceUnavailableException
      */
-    private function send(string $path): Response
+    private function send(string $path, bool $background = false): Response
     {
         if ($this->token === null || $this->token === '') {
-            $this->logger->error('football-data.org token is missing: set FOOTBALL_DATA_TOKEN in .env');
+            $this->logger->error('football-data.org token is missing: set FOOTBALL_DATA_TOKEN in backend/.env');
             throw new ExternalServiceUnavailableException(self::SERVICE);
         }
 
-        $this->rateLimiter->acquire();
+        $this->rateLimiter->acquire($background);
 
         try {
             $response = $this->http

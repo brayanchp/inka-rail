@@ -9,11 +9,13 @@ use App\Modules\Football\Application\Services\SyncPolicy;
 use App\Modules\Football\Domain\Contracts\CompetitionRepositoryInterface;
 use App\Modules\Football\Domain\Contracts\FootballDataProviderInterface;
 use App\Modules\Football\Domain\DTOs\DataFreshness;
+use App\Modules\Football\Domain\Events\CompetitionImported;
 use App\Modules\Football\Domain\Exceptions\CompetitionNotAvailableException;
 use App\Shared\Domain\Exceptions\ExternalRateLimitExceededException;
 use App\Shared\Domain\Exceptions\ExternalServiceUnavailableException;
 use App\Shared\Domain\Exceptions\ResourceNotFoundException;
 use Carbon\CarbonImmutable;
+use Illuminate\Contracts\Events\Dispatcher;
 
 /**
  * GET /competitions/{id}. Returns the competition with its teams; querying it imports
@@ -25,6 +27,7 @@ final readonly class ImportCompetitionUseCase
         private CompetitionRepositoryInterface $competitions,
         private FootballDataProviderInterface $provider,
         private SyncPolicy $syncPolicy,
+        private Dispatcher $events,
     ) {}
 
     /**
@@ -45,7 +48,9 @@ final readonly class ImportCompetitionUseCase
 
         try {
             $now = CarbonImmutable::now();
-            $competition = $this->competitions->saveImport($this->provider->fetchCompetitionTeams($identifier), $now);
+            $import = $this->provider->fetchCompetitionTeams($identifier);
+            $competition = $this->competitions->saveImport($import, $now);
+            $this->events->dispatch(new CompetitionImported($competition->id, count($import->teams)));
 
             return new CompetitionDetailResult($this->competitions->withTeams($competition), DataFreshness::live($now));
         } catch (ExternalRateLimitExceededException|ExternalServiceUnavailableException $e) {

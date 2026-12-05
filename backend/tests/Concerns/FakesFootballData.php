@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Concerns;
 
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Queue;
 
 /**
  * Minimal football-data.org v4 payloads, shaped like the real API.
@@ -13,14 +14,39 @@ trait FakesFootballData
 {
     protected const string API = 'https://api.football-data.org/v4';
 
-    protected function configureFootballData(int $requestsPerMinute = 9): void
+    /**
+     * @param  bool  $fakeQueue  keeps background jobs (player details sync) from running inline
+     */
+    protected function configureFootballData(int $requestsPerMinute = 9, bool $fakeQueue = true): void
     {
         config([
             'services.football_data.url' => self::API,
             'services.football_data.token' => 'test-token',
             'services.football_data.requests_per_minute' => $requestsPerMinute,
+            'services.football_data.reserved_for_users_per_minute' => 3,
             'services.football_data.sync_ttl_minutes' => 60,
         ]);
+
+        if ($fakeQueue) {
+            Queue::fake();
+        }
+    }
+
+    /**
+     * Body of GET /persons/{id}: the only endpoint with the shirt number on the free plan.
+     *
+     * @return array<string, mixed>
+     */
+    protected function personPayload(int $id, string $name, string $position, ?int $shirtNumber): array
+    {
+        return [
+            'id' => $id,
+            'name' => $name,
+            'position' => $position,
+            'dateOfBirth' => '2001-09-05',
+            'nationality' => 'England',
+            'shirtNumber' => $shirtNumber,
+        ];
     }
 
     /**

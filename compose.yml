@@ -25,6 +25,32 @@ services:
     networks:
       - football-network
 
+  # Queue worker: background jobs such as syncing player shirt numbers within the API quota.
+  queue:
+    build:
+      context: .
+      dockerfile: ./docker/backend/Dockerfile
+    container_name: football-queue
+    working_dir: /var/www
+    user: www-data
+    command: ["php", "artisan", "queue:work", "--sleep=3", "--max-time=3600"]
+    restart: unless-stopped
+    volumes:
+      - ./backend:/var/www
+      - backend_vendor:/var/www/vendor
+    environment:
+      CONTAINER_ROLE: worker
+      DB_CONNECTION: pgsql
+      DB_HOST: db
+      DB_PORT: 5432
+      DB_DATABASE: ${DB_DATABASE:-inkarail}
+      DB_USERNAME: ${DB_USERNAME:-inkarail}
+      DB_PASSWORD: ${DB_PASSWORD:-secret}
+    depends_on:
+      - app
+    networks:
+      - football-network
+
   db:
     image: postgres:17-alpine
     container_name: football-postgres

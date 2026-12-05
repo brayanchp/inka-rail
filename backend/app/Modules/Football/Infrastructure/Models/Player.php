@@ -15,7 +15,9 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property ?string $position
  * @property ?int $shirt_number
  */
-#[Fillable(['id', 'team_id', 'name', 'position', 'shirt_number', 'date_of_birth', 'nationality'])]
+#[Fillable([
+    'id', 'team_id', 'name', 'position', 'shirt_number', 'date_of_birth', 'nationality', 'details_synced_at',
+])]
 class Player extends Model
 {
     public $incrementing = false;
@@ -33,6 +35,6 @@ class Player extends Model
      */
     protected function casts(): array
     {
-        return ['date_of_birth' => 'date'];
+        return ['date_of_birth' => 'date', 'details_synced_at' => 'datetime'];
     }
 }
