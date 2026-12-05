@@ -1,8 +1,8 @@
 <?php
 
-namespace Database\Factories;
+namespace App\Modules\Access\Infrastructure\Database\Factories;
 
-use App\Models\User;
+use App\Modules\Access\Infrastructure\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
