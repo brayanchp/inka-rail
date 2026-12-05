@@ -6,6 +6,7 @@ namespace App\Shared\Presentation\Http;
 
 use App\Shared\Domain\Exceptions\AccessDeniedException;
 use App\Shared\Domain\Exceptions\AuthenticationFailedException;
+use App\Shared\Domain\Exceptions\ConflictException;
 use App\Shared\Domain\Exceptions\DomainException;
 use App\Shared\Domain\Exceptions\ExternalRateLimitExceededException;
 use App\Shared\Domain\Exceptions\ExternalServiceUnavailableException;
@@ -33,6 +34,7 @@ final class ApiExceptionRenderer
         AuthenticationFailedException::class => 401,
         AccessDeniedException::class => 403,
         ResourceNotFoundException::class => 404,
+        ConflictException::class => 409,
         ExternalRateLimitExceededException::class => 429,
         ExternalServiceUnavailableException::class => 503,
     ];

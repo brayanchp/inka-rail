@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\Auth\Infrastructure\Providers;
 
+use App\Modules\Access\Domain\Contracts\UserSessionTerminatorInterface;
 use App\Modules\Auth\Domain\Contracts\TokenIssuerInterface;
 use App\Modules\Auth\Infrastructure\Services\PassportTokenIssuer;
 use App\Shared\Infrastructure\Providers\ModuleServiceProvider;
@@ -22,6 +23,7 @@ final class AuthServiceProvider extends ModuleServiceProvider
      */
     public array $bindings = [
         TokenIssuerInterface::class => PassportTokenIssuer::class,
+        UserSessionTerminatorInterface::class => PassportTokenIssuer::class,
     ];
 
     public function boot(): void
