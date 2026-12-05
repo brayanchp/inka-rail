@@ -1,0 +1,63 @@
+// Design tokens (palette, type and spacing follow the admin template used as visual reference).
+// They override Bootstrap defaults, so every Bootstrap component picks them up.
+
+// Palette
+$white: #ffffff;
+$gray-100: #f9f9f9;
+$gray-200: #f1f1f4;
+$gray-300: #dbdfe9;
+$gray-400: #c4cada;
+$gray-500: #99a1b7;
+$gray-600: #78829d;
+$gray-700: #4b5675;
+$gray-800: #252f4a;
+$gray-900: #071437;
+
+$primary: #1b84ff;
+$primary-active: #056ee9;
+$primary-light: #e9f3ff;
+$success: #17c653;
+$info: #7239ea;
+$warning: #f6c000;
+$danger: #f8285a;
+$danger-light: #ffeef3;
+$dark: $gray-900;
+
+// Bootstrap picks black text on #1b84ff with the default 4.5 ratio; the design uses white.
+$min-contrast-ratio: 2.5;
+
+// Typography
+$font-family-sans-serif: Inter, Helvetica, 'sans-serif';
+$font-size-base: 0.925rem;
+$body-color: $gray-900;
+$body-bg: $white;
+$headings-font-weight: 600;
+$headings-color: $gray-900;
+$link-decoration: none;
+$link-hover-decoration: none;
+
+// Shape
+$border-color: $gray-200;
+$border-radius: 0.475rem;
+$border-radius-sm: 0.425rem;
+$border-radius-lg: 0.625rem;
+$enable-shadows: false;
+
+// Forms
+$input-padding-y: 0.775rem;
+$input-padding-x: 1rem;
+$input-font-size: 1.075rem;
+$input-font-weight: 500;
+$input-color: $gray-700;
+$input-border-color: $gray-300;
+$input-placeholder-color: $gray-500;
+$input-focus-border-color: $gray-400;
+$input-focus-box-shadow: none;
+$form-feedback-font-size: 0.95rem;
+
+// Buttons
+$btn-padding-y: 0.775rem;
+$btn-padding-x: 1.5rem;
+$btn-font-size: 1.075rem;
+$btn-font-weight: 600;
+$btn-focus-box-shadow: none;

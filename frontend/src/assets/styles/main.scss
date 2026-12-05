@@ -1,0 +1,42 @@
+@import './variables';
+@import 'bootstrap/scss/bootstrap';
+@import 'bootstrap-icons/font/bootstrap-icons.css';
+
+:root {
+  --app-primary-active: #{$primary-active};
+  --app-primary-light: #{$primary-light};
+  --app-danger-light: #{$danger-light};
+}
+
+html,
+body,
+#app {
+  height: 100%;
+}
+
+body {
+  -webkit-font-smoothing: antialiased;
+}
+
+.btn-primary {
+  --bs-btn-hover-bg: #{$primary-active};
+  --bs-btn-hover-border-color: #{$primary-active};
+  --bs-btn-active-bg: #{$primary-active};
+  --bs-btn-active-border-color: #{$primary-active};
+}
+
+.text-gray-500 {
+  color: $gray-500 !important;
+}
+
+.text-gray-700 {
+  color: $gray-700 !important;
+}
+
+.fw-semibold {
+  font-weight: 500 !important;
+}
+
+.fw-bolder {
+  font-weight: 700 !important;
+}

@@ -81,6 +81,9 @@ services:
       dockerfile: ./docker/frontend/Dockerfile
     container_name: football-frontend
     working_dir: /app
+    environment:
+      # Read by the browser, so it must be the API URL as seen from the host.
+      VITE_API_URL: ${VITE_API_URL:-http://localhost:8000}
     ports:
       - "5173:5173"
     volumes:
