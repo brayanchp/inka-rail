@@ -1,0 +1,47 @@
+%% GET /competitions/{id}: importación de una liga respetando el límite de 10 req/min
+sequenceDiagram
+    autonumber
+    actor U as Usuario (SPA)
+    participant API as API Laravel<br/>ImportCompetitionUseCase
+    participant DB as PostgreSQL
+    participant RL as Rate limiter
+    participant FD as football-data.org
+    participant Q as Cola (worker)
+
+    U->>API: GET /competitions/PL (Bearer token)
+    API->>API: auth:api + permission:competitions.import
+    API->>DB: ¿existe y se importó hace menos de 24 h?
+    alt Copia local vigente
+        DB-->>API: competición + equipos
+        API-->>U: 200 · meta.source = "database"
+    else Sin copia o vencida
+        API->>RL: ¿queda cupo? (máx. 9/min)
+        alt Sin cupo
+            RL-->>API: ExternalRateLimitExceeded (retry 35 s)
+            alt Hay una copia anterior
+                API-->>U: 200 · datos guardados · meta.stale = true
+            else Nunca se importó
+                API-->>U: 429 + Retry-After (la SPA muestra cuenta regresiva)
+            end
+        else Con cupo
+            RL-->>API: ok (1 petición reservada)
+            API->>FD: GET /v4/competitions/PL/teams
+            alt football-data responde
+                FD-->>API: 200 competición + 20 equipos + planteles<br/>X-RequestsAvailable, X-RequestCounter-Reset
+                API->>RL: sincroniza con los headers del proveedor
+                API->>DB: upsert por id de football-data (sin duplicados)
+                API-)Q: evento CompetitionImported → SyncPlayerDetailsJob
+                API-->>U: 200 · meta.source = "football-data"
+            else Caída o error
+                FD-->>API: timeout / 5xx
+                API-->>U: 200 con datos guardados (stale) o 503
+            end
+        end
+    end
+
+    loop En segundo plano, hasta completar todos los jugadores
+        Q->>RL: ¿cupo de baja prioridad? (máx. 6/min, deja 3 a usuarios)
+        Q->>FD: GET /v4/persons/{id}
+        FD-->>Q: shirtNumber, position
+        Q->>DB: guarda dorsal (una reimportación no lo borra)
+    end

@@ -1,0 +1,22 @@
+%% Capas de cada módulo del backend: app/Modules/Auth, app/Modules/Access, app/Modules/Football
+flowchart TB
+    http(["Petición HTTP"])
+    presentation["<b>Presentation / Http</b><br/>Controllers delgados · Form Requests<br/>API Resources · routes.php del módulo"]
+    application["<b>Application</b><br/>Casos de uso: ImportCompetitionUseCase, LoginUseCase...<br/>Servicios: SyncPolicy, AdministratorGuard"]
+    domain["<b>Domain</b><br/>Contratos (interfaces) · DTOs · Enums<br/>Excepciones de negocio · Eventos"]
+    infrastructure["<b>Infrastructure</b><br/>Modelos Eloquent · Repositorios · FootballDataClient<br/>Jobs · Listeners · Migraciones · ServiceProvider (bindings)"]
+    shared["<b>app/Shared</b> (común a todos los módulos)<br/>DomainException y familias → 401, 403, 404, 409, 429, 503<br/>ApiExceptionRenderer: formato único de error JSON"]
+
+    http --> presentation
+    presentation -- "llama" --> application
+    application -- "depende solo de contratos" --> domain
+    infrastructure -. "implementa los contratos<br/>(inyección de dependencias)" .-> domain
+    domain -. "sus excepciones heredan de" .-> shared
+    presentation -. "errores → JSON" .-> shared
+
+    classDef layer fill:#ffffff,stroke:#99A1B7,color:#071437
+    classDef core fill:#E9F3FF,stroke:#1B84FF,color:#071437
+    classDef edge fill:#F9F9F9,stroke:#C4CADA,color:#4B5675
+    class presentation,application,infrastructure layer
+    class domain core
+    class shared,http edge

@@ -1,0 +1,50 @@
+%% Arquitectura general de Football Hub
+flowchart LR
+    user(("Usuario"))
+
+    subgraph browser["Navegador"]
+        spa["<b>SPA Vue 3</b><br/>Vue Router · Pinia · CASL<br/>TypeScript · Bootstrap 5"]
+    end
+
+    subgraph docker["Docker Compose"]
+        nginx["<b>Nginx</b><br/>:8000"]
+
+        subgraph api["API Laravel 13 · PHP 8.5-FPM"]
+            direction TB
+            auth["<b>Auth</b><br/>login · logout · /me<br/>Laravel Passport"]
+            access["<b>Access</b><br/>usuarios · roles · permisos<br/>spatie/permission"]
+            football["<b>Football</b><br/>competitions · team · players"]
+            guard{{"Middleware<br/>auth:api + permission:*"}}
+            limiter["<b>Rate limiter</b><br/>9 req/min propios<br/>3 reservados a usuarios<br/>+ headers de football-data"]
+            client["<b>FootballDataClient</b><br/>única clase que habla<br/>con football-data.org"]
+        end
+
+        worker["<b>Queue worker</b><br/>SyncPlayerDetailsJob<br/>(dorsales en segundo plano)"]
+        db[("<b>PostgreSQL 17</b><br/>usuarios · roles · tokens<br/>competiciones · equipos · jugadores<br/>cola de jobs · caché")]
+        pgadmin["pgAdmin<br/>:5050"]
+    end
+
+    fd[("<b>football-data.org</b><br/>API v4<br/>10 req/min (plan gratis)")]
+
+    user --> spa
+    spa -- "HTTPS + Bearer token<br/>JSON" --> nginx
+    nginx --> guard
+    guard --> auth & access & football
+    auth -- "emite / revoca tokens" --> db
+    access --> db
+    football -- "paso 1: lee primero la copia local" --> db
+    football -- "paso 2: solo si los datos vencieron" --> client
+    client --> limiter
+    limiter -- "contador compartido" --> db
+    client -- "X-Auth-Token" --> fd
+    football -. "evento CompetitionImported<br/>encola job" .-> db
+    worker -- "toma jobs" --> db
+    worker -- "prioridad baja" --> client
+    pgadmin -.-> db
+
+    classDef ext fill:#FFF8DD,stroke:#C69A00,color:#071437
+    classDef store fill:#E9F3FF,stroke:#1B84FF,color:#071437
+    classDef app fill:#ffffff,stroke:#99A1B7,color:#071437
+    class fd ext
+    class db store
+    class spa,nginx,auth,access,football,limiter,client,worker,pgadmin app
