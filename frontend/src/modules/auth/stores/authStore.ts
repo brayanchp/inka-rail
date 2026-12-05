@@ -1,5 +1,6 @@
-import { computed, ref } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { defineStore } from 'pinia'
+import { updateAbility } from '@/shared/acl/ability'
 import { authApi } from '../api/authApi'
 import { isExpired, sessionPersistence } from '../services/sessionPersistence'
 import type { AuthUser, LoginCredentials, StoredSession } from '../types'
@@ -12,6 +13,9 @@ export const useAuthStore = defineStore('auth', () => {
 
   const token = computed(() => session.value?.accessToken ?? null)
   const isAuthenticated = computed(() => sessionState() === 'valid')
+
+  // What the UI shows always follows the permissions of the current user.
+  watch(user, (current) => updateAbility(current?.abilities ?? []), { immediate: true })
 
   function sessionState(): SessionState {
     if (session.value === null) return 'none'
@@ -33,6 +37,13 @@ export const useAuthStore = defineStore('auth', () => {
     }
   }
 
+  /** Reloads the profile, e.g. after the current user's own roles were edited. */
+  async function refreshUser(): Promise<void> {
+    if (session.value !== null) {
+      user.value = await authApi.me()
+    }
+  }
+
   async function logout(): Promise<void> {
     try {
       await authApi.logout()
@@ -48,5 +59,15 @@ export const useAuthStore = defineStore('auth', () => {
     sessionPersistence.clear()
   }
 
-  return { user, token, isAuthenticated, sessionState, login, loadUser, logout, clearSession }
+  return {
+    user,
+    token,
+    isAuthenticated,
+    sessionState,
+    login,
+    loadUser,
+    refreshUser,
+    logout,
+    clearSession,
+  }
 })

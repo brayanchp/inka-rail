@@ -1,4 +1,5 @@
 import { createRouter, createWebHistory } from 'vue-router'
+import { accessRoutes } from '@/modules/access/routes'
 import { authRoutes } from '@/modules/auth/routes'
 import { dashboardRoutes } from '@/modules/dashboard/routes'
 import { registerGuards } from './guards'
@@ -12,7 +13,16 @@ const router = createRouter({
       path: '/',
       component: () => import('@/shared/layouts/AppLayout.vue'),
       meta: { requiresAuth: true },
-      children: [...dashboardRoutes],
+      children: [
+        ...dashboardRoutes,
+        ...accessRoutes,
+        {
+          path: 'forbidden',
+          name: 'forbidden',
+          component: () => import('@/shared/views/ForbiddenView.vue'),
+          meta: { title: 'Sin acceso' },
+        },
+      ],
     },
     { path: '/:pathMatch(.*)*', redirect: { name: 'dashboard' } },
   ],

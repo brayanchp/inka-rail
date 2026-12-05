@@ -12,6 +12,11 @@ const MESSAGES: Record<string, string> = {
   too_many_requests: 'Demasiadas solicitudes seguidas.',
   external_rate_limit_exceeded: 'Se alcanzó el límite de consultas a football-data.org.',
   external_service_unavailable: 'football-data.org no está disponible en este momento.',
+  competition_not_available: 'Esta competición no está incluida en el plan de football-data.org.',
+  cannot_deactivate_self: 'No puedes desactivar tu propia cuenta.',
+  last_administrator: 'Debe quedar al menos un administrador activo.',
+  role_protected: 'Los roles del sistema no se pueden modificar ni eliminar.',
+  role_in_use: 'El rol está asignado a usuarios. Reasígnalos antes de eliminarlo.',
   network_error: 'No se pudo conectar con el servidor. Revisa tu conexión.',
   server_error: 'Ocurrió un error inesperado. Inténtalo más tarde.',
 }

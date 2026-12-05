@@ -18,19 +18,21 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-.btn-primary {
-  --bs-btn-hover-bg: #{$primary-active};
-  --bs-btn-hover-border-color: #{$primary-active};
-  --bs-btn-active-bg: #{$primary-active};
-  --bs-btn-active-border-color: #{$primary-active};
-}
-
+// Text helpers
 .text-gray-500 {
   color: $gray-500 !important;
 }
 
+.text-gray-600 {
+  color: $gray-600 !important;
+}
+
 .text-gray-700 {
   color: $gray-700 !important;
+}
+
+.text-gray-800 {
+  color: $gray-800 !important;
 }
 
 .fw-semibold {
@@ -39,4 +41,119 @@ body {
 
 .fw-bolder {
   font-weight: 700 !important;
+}
+
+// Buttons
+.btn-primary {
+  --bs-btn-hover-bg: #{$primary-active};
+  --bs-btn-hover-border-color: #{$primary-active};
+  --bs-btn-active-bg: #{$primary-active};
+  --bs-btn-active-border-color: #{$primary-active};
+}
+
+.btn-light {
+  --bs-btn-color: #{$gray-700};
+  --bs-btn-bg: #{$gray-100};
+  --bs-btn-border-color: #{$gray-100};
+  --bs-btn-hover-color: #{$primary};
+  --bs-btn-hover-bg: #{$primary-light};
+  --bs-btn-hover-border-color: #{$primary-light};
+  --bs-btn-active-bg: #{$primary-light};
+  --bs-btn-active-border-color: #{$primary-light};
+  --bs-btn-disabled-bg: #{$gray-100};
+  --bs-btn-disabled-border-color: #{$gray-100};
+}
+
+.btn-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  padding: 0;
+}
+
+// Light badges, as in the admin template
+.badge {
+  font-weight: 600;
+  padding: 0.45em 0.7em;
+}
+
+@each $name, $color, $bg in (primary, $primary, $primary-light), (success, $success, #dfffea),
+  (danger, $danger, $danger-light), (warning, darken($warning, 18%), #fff8dd),
+  (info, $info, #f8f5ff), (secondary, $gray-700, $gray-100)
+{
+  .badge-light-#{$name} {
+    color: $color;
+    background-color: $bg;
+  }
+}
+
+// Cards
+.app-card {
+  background: $white;
+  border: 0;
+  border-radius: $border-radius-lg;
+  box-shadow: 0 3px 4px 0 rgba(0, 0, 0, 0.03);
+}
+
+.app-card-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 1.25rem 1.5rem;
+  border-bottom: 1px solid $gray-200;
+}
+
+.app-card-body {
+  padding: 1.25rem 1.5rem;
+}
+
+// Tables
+.app-table {
+  margin-bottom: 0;
+  vertical-align: middle;
+
+  > thead th {
+    color: $gray-500;
+    font-size: 0.8rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.02em;
+    border-bottom: 1px dashed $gray-300;
+    padding-top: 0.9rem;
+    padding-bottom: 0.9rem;
+    white-space: nowrap;
+  }
+
+  > tbody td {
+    border-bottom: 1px dashed $gray-200;
+    padding-top: 0.9rem;
+    padding-bottom: 0.9rem;
+    color: $gray-700;
+    font-weight: 500;
+  }
+
+  > tbody tr:last-child td {
+    border-bottom: 0;
+  }
+}
+
+// Forms
+.form-label {
+  font-weight: 600;
+  color: $gray-800;
+}
+
+.form-control-solid,
+.form-select-solid {
+  background-color: $gray-100;
+  border-color: $gray-100;
+
+  &:focus {
+    background-color: $gray-200;
+    border-color: $gray-200;
+  }
 }

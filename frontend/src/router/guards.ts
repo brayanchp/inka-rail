@@ -1,4 +1,5 @@
 import type { Router } from 'vue-router'
+import { ability, type Permission } from '@/shared/acl/ability'
 import { APP_NAME } from '@/shared/config/env'
 import { useAuthStore } from '@/modules/auth/stores/authStore'
 
@@ -6,6 +7,8 @@ declare module 'vue-router' {
   interface RouteMeta {
     requiresAuth?: boolean
     guestOnly?: boolean
+    /** Permission needed to open the page; the API enforces it again on every request. */
+    can?: Permission
     title?: string
   }
 }
@@ -33,12 +36,18 @@ export function registerGuards(router: Router): void {
 
     try {
       await auth.loadUser()
-      return true
     } catch {
       // A revoked token triggers the http client's 401 handler; any other failure ends the session too.
       auth.clearSession()
       return { name: 'login', query: { reason: 'session_expired', redirect: to.fullPath } }
     }
+
+    const required = to.meta.can
+    if (required && ability.cannot(...required)) {
+      return { name: 'forbidden' }
+    }
+
+    return true
   })
 
   router.afterEach((to) => {
