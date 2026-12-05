@@ -10,6 +10,8 @@ services:
       - backend_vendor:/var/www/vendor
     extra_hosts:
       - "host.docker.internal:host-gateway"
+    # Only the DB connection comes from here (shared with the db service).
+    # Everything else, including FOOTBALL_DATA_TOKEN, lives in backend/.env.
     environment:
       DB_CONNECTION: pgsql
       DB_HOST: db
@@ -17,8 +19,6 @@ services:
       DB_DATABASE: ${DB_DATABASE:-inkarail}
       DB_USERNAME: ${DB_USERNAME:-inkarail}
       DB_PASSWORD: ${DB_PASSWORD:-secret}
-      FOOTBALL_DATA_TOKEN: ${FOOTBALL_DATA_TOKEN:-}
-      FOOTBALL_DATA_URL: ${FOOTBALL_DATA_URL:-https://api.football-data.org/v4}
     depends_on:
       db:
         condition: service_healthy

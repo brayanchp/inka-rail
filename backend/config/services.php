@@ -28,6 +28,19 @@ return [
         'region' => env('AWS_DEFAULT_REGION', 'us-east-1'),
     ],
 
+    /*
+    | football-data.org (free plan: 10 requests per minute).
+    | requests_per_minute is kept below the real quota as a safety margin.
+    | sync_ttl_minutes: how long stored data is considered fresh before asking the API again.
+    */
+    'football_data' => [
+        'token' => env('FOOTBALL_DATA_TOKEN'),
+        'url' => env('FOOTBALL_DATA_URL', 'https://api.football-data.org/v4'),
+        'timeout' => (int) env('FOOTBALL_DATA_TIMEOUT', 10),
+        'requests_per_minute' => (int) env('FOOTBALL_DATA_REQUESTS_PER_MINUTE', 9),
+        'sync_ttl_minutes' => (int) env('FOOTBALL_DATA_SYNC_TTL_MINUTES', 1440),
+    ],
+
     'slack' => [
         'notifications' => [
             'bot_user_oauth_token' => env('SLACK_BOT_USER_OAUTH_TOKEN'),
