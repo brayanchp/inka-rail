@@ -30,16 +30,6 @@ final class SaveRoleRequest extends FormRequest
         ];
     }
 
-    /**
-     * @return array<string, string>
-     */
-    public function messages(): array
-    {
-        return [
-            'name.regex' => 'The name may only contain lowercase letters, numbers, dashes and underscores.',
-        ];
-    }
-
     protected function prepareForValidation(): void
     {
         if (is_string($this->input('name'))) {
