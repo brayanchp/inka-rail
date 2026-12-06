@@ -34,14 +34,15 @@ final class UserManagementTest extends TestCase
     #[Test]
     public function an_admin_lists_users_with_filters_and_pagination(): void
     {
-        $this->actingAsRole(SystemRole::Admin);
-        $this->userWithRole(SystemRole::Viewer, ['name' => 'Ana Torres', 'email' => 'ana@test.com']);
-        $this->userWithRole(SystemRole::Viewer, ['name' => 'Luis Paz', 'is_active' => false]);
+        // Fixed names: random Faker names could also match the search term.
+        $this->actingAsRole(SystemRole::Admin, ['name' => 'Admin Principal', 'email' => 'admin@test.com']);
+        $this->userWithRole(SystemRole::Viewer, ['name' => 'Ximena Quispe', 'email' => 'xquispe@test.com']);
+        $this->userWithRole(SystemRole::Viewer, ['name' => 'Luis Paz', 'email' => 'lpaz@test.com', 'is_active' => false]);
 
-        $this->getJson('/users?search=ana')
+        $this->getJson('/users?search=quispe')
             ->assertOk()
             ->assertJsonCount(1, 'data')
-            ->assertJsonPath('data.0.email', 'ana@test.com')
+            ->assertJsonPath('data.0.email', 'xquispe@test.com')
             ->assertJsonPath('data.0.roles', ['viewer'])
             ->assertJsonStructure(['data', 'links', 'meta' => ['current_page', 'total', 'per_page']]);
 

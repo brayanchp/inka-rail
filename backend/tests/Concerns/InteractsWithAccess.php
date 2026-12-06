@@ -27,9 +27,12 @@ trait InteractsWithAccess
         return $user;
     }
 
-    protected function actingAsRole(SystemRole|string $role): User
+    /**
+     * @param  array<string, mixed>  $attributes
+     */
+    protected function actingAsRole(SystemRole|string $role, array $attributes = []): User
     {
-        $user = $this->userWithRole($role);
+        $user = $this->userWithRole($role, $attributes);
         Passport::actingAs($user, guard: 'api');
 
         return $user;
