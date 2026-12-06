@@ -1,5 +1,7 @@
 # Football Hub · Prueba técnica Senior Full Stack (Inca Rail)
 
+[![CI](https://github.com/brayanchp/inka-rail/actions/workflows/ci.yml/badge.svg)](https://github.com/brayanchp/inka-rail/actions/workflows/ci.yml)
+
 Plataforma interna para consultar ligas, equipos y jugadores de [football-data.org](https://www.football-data.org), guardando una copia propia de lo que se consulta y controlando qué puede hacer cada persona según su rol.
 
 - **Backend:** API REST en Laravel 13 (PHP 8.5) con Laravel Passport, roles y permisos, y datos en PostgreSQL con Eloquent.
@@ -39,8 +41,8 @@ No hace falta tener PHP, Composer ni Node instalados en la máquina.
 
 ```bash
 # 1. Clonar
-git clone <url-del-repositorio> football-hub
-cd football-hub
+git clone https://github.com/brayanchp/inka-rail.git
+cd inka-rail
 
 # 2. Variables de Docker (base de datos, pgAdmin, URL de la API para la SPA)
 cp .env.example .env
